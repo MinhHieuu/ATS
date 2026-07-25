@@ -544,6 +544,8 @@ Bảng dưới liệt kê **toàn bộ** endpoint list (đã phân trang server-
 }
 ```
 
+> **Xác thực email bằng OTP:** Tài khoản mới tạo ở trạng thái **chưa xác thực email** (`emailVerified = false`, không hiển thị trong response). Ngay sau khi đăng ký, hệ thống tự sinh mã OTP và gửi tới email vừa đăng ký. **Người dùng phải xác thực OTP qua `POST /api/auth/verify-otp` (mục 5.6) trước khi có thể đăng nhập** — nếu đăng nhập khi chưa xác thực sẽ nhận `409 Email not verified...`. Nếu email gửi OTP thất bại, việc tạo tài khoản **vẫn thành công**; người dùng có thể yêu cầu gửi lại OTP qua `POST /api/auth/resend-otp` (mục 5.7).
+
 **Lỗi nghiệp vụ (`409 Conflict`):**
 
 | `message` | Điều kiện |
@@ -612,6 +614,8 @@ Bảng dưới liệt kê **toàn bộ** endpoint list (đã phân trang server-
 }
 ```
 
+> **Xác thực email bằng OTP:** giống mục 5.1 — tài khoản recruiter mới tạo cũng ở trạng thái chưa xác thực, hệ thống tự gửi OTP và recruiter phải xác thực qua `POST /api/auth/verify-otp` (mục 5.6) trước khi đăng nhập.
+
 **Lỗi:** giống mục 5.1, thêm `404` `Company not found` nếu `companyId` không tồn tại.
 
 ---
@@ -661,6 +665,7 @@ Bảng dưới liệt kê **toàn bộ** endpoint list (đã phân trang server-
 | 404 | `email or password incorrect` | Sai mật khẩu |
 | 409 | `email or password not empty` | Email hoặc password là chuỗi rỗng |
 | 409 | `User is inactive` | Tài khoản bị khoá (`active = false`) |
+| 409 | `Email not verified. Please verify OTP before logging in` | Tài khoản chưa xác thực OTP (`emailVerified = false`) — cần xác thực qua mục 5.6 trước |
 
 > FE nên gộp 404 (`user not found` / `email or password incorrect`) thành một thông báo chung "Email hoặc mật khẩu không đúng".
 
@@ -696,6 +701,7 @@ Bảng dưới liệt kê **toàn bộ** endpoint list (đã phân trang server-
 | 400 | `Request validation failed` | `refreshToken` rỗng |
 | 409 | `Invalid refresh token` | Token sai chữ ký, hết hạn, sai `type`, hoặc đã bị revoke/không còn active trong DB |
 | 409 | `User is inactive` | Tài khoản bị khoá |
+| 409 | `Email not verified. Please verify OTP before logging in` | Tài khoản chưa xác thực OTP (`emailVerified = false`) |
 | 404 | `User not found with id: {id}` | User trong token không còn tồn tại |
 
 > Endpoint này **chỉ trả access token mới**, refresh token cũ vẫn giữ nguyên (không xoay vòng).
@@ -721,6 +727,71 @@ Bảng dưới liệt kê **toàn bộ** endpoint list (đã phân trang server-
 | 401 | *(body rỗng)* | Thiếu/sai access token |
 | 400 | `Request validation failed` | `refreshToken` rỗng |
 | 409 | `Invalid refresh token` | Token không hợp lệ hoặc đã bị revoke trước đó |
+
+---
+
+### 5.6. `POST /api/auth/verify-otp` — Xác thực OTP kích hoạt tài khoản
+
+**Quyền:** Public · **Success:** `200 OK`
+
+Xác thực mã OTP đã gửi tới email khi đăng ký. Xác thực thành công sẽ đặt `emailVerified = true`, cho phép tài khoản đăng nhập. OTP được lưu trên Redis với TTL mặc định **5 phút** (`otp.expiration-minutes`), hết hạn sẽ tự bị xoá.
+
+**Request body — `VerifyOtpRequest`:**
+
+| Field | Kiểu | Bắt buộc | Validation |
+|---|---|:---:|---|
+| `email` | string | ✅ | `@NotBlank`, đúng định dạng email |
+| `otp` | string | ✅ | `@NotBlank`, đúng **6 chữ số** |
+
+```json
+{ "email": "a.nguyen@example.com", "otp": "123456" }
+```
+
+**Response `200`:**
+
+```json
+{ "message": "otp verified", "data": null }
+```
+
+**Lỗi:**
+
+| Status | `message` | Điều kiện |
+|---:|---|---|
+| 400 | `Request validation failed` | `email`/`otp` rỗng hoặc sai định dạng |
+| 409 | `OTP is invalid or expired` | OTP không đúng, không tồn tại, hoặc đã hết hạn (TTL) |
+| 404 | `user not found` | Email không tồn tại trong hệ thống |
+
+---
+
+### 5.7. `POST /api/auth/resend-otp` — Gửi lại mã OTP
+
+**Quyền:** Public · **Success:** `200 OK`
+
+Sinh và gửi lại mã OTP mới cho tài khoản chưa xác thực (ghi đè mã cũ trên Redis và reset TTL).
+
+**Request body — `ResendOtpRequest`:**
+
+| Field | Kiểu | Bắt buộc | Validation |
+|---|---|:---:|---|
+| `email` | string | ✅ | `@NotBlank`, đúng định dạng email |
+
+```json
+{ "email": "a.nguyen@example.com" }
+```
+
+**Response `200`:**
+
+```json
+{ "message": "otp resent", "data": null }
+```
+
+**Lỗi:**
+
+| Status | `message` | Điều kiện |
+|---:|---|---|
+| 400 | `Request validation failed` | `email` rỗng hoặc sai định dạng |
+| 404 | `user not found` | Email không tồn tại trong hệ thống |
+| 409 | `Email is already verified` | Tài khoản đã xác thực OTP trước đó |
 
 ---
 
@@ -835,8 +906,9 @@ Bảng dưới liệt kê **toàn bộ** endpoint list (đã phân trang server-
 > - File rỗng → `data` là chuỗi rỗng `""` và vẫn trả `201`. FE nên tự chặn.
 > - Không giới hạn loại file (mọi extension đều được chấp nhận).
 > - Dùng giá trị `data` này gán cho `avatar` (user), `logo` (company), `fileUrl`/`fileName` (resume).
+> - File được lưu vào **Cloudflare R2** (object storage), **không** còn lưu ở thư mục local. `data` là **object key** trong bucket, cách dùng ở FE **không đổi**.
 
-**Lỗi:** `500` `Could not store uploaded file` · `400` `Invalid file name`.
+**Lỗi:** `500` `Could not store uploaded file` (lỗi khi ghi lên R2 — sai credentials, bucket không tồn tại, hoặc mất kết nối).
 
 **Ví dụ (FE):**
 
@@ -848,9 +920,13 @@ const { data: storedName } = await res.json();
 // URL hiển thị: `${BASE_URL}/uploads/${storedName}`
 ```
 
-### 7.2. `GET /uploads/{fileName}` — Tải file tĩnh
+### 7.2. `GET /uploads/{fileName}` — Tải file
 
-**Quyền:** Public · Trả về file nhị phân (không phải JSON), phục vụ từ thư mục `ats.upload.directory` (mặc định `D:/uploads`). Không tìm thấy → `404`.
+**Quyền:** Public · Trả về file nhị phân (không phải JSON). App đọc object từ **Cloudflare R2** rồi stream về — URL giữ nguyên `/uploads/{fileName}` như trước, FE **không cần đổi**.
+
+- `Content-Type` lấy theo loại file đã lưu; kèm header `Content-Disposition: inline`.
+- Không tìm thấy object → **`404`** `File not found`. Lỗi đọc R2 khác → `500` `Could not read uploaded file`.
+- Bucket ở chế độ **private** — client không truy cập thẳng R2, luôn đi qua endpoint này.
 
 ---
 
@@ -1167,7 +1243,14 @@ Lấy `userId` từ token (candidate dùng chung khoá chính với user).
 { "message": "delete success", "data": null }
 ```
 
-**Lỗi:** `404` `Resume not found`.
+**Lỗi:**
+
+| Status | `message` | Điều kiện |
+|---:|---|---|
+| 404 | `Resume not found` | ID không tồn tại |
+| 409 | `Cannot delete a resume that is attached to an application` | CV đang được đính kèm trong ít nhất một đơn ứng tuyển (`applications.resume_id`) |
+
+> ⚠️ CV đã dùng để nộp đơn **không xoá được** — ràng buộc khoá ngoại bảo toàn lịch sử đơn ứng tuyển. Muốn xoá phải xử lý/xoá các đơn liên quan trước.
 
 ---
 

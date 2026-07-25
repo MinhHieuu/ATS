@@ -35,3 +35,6 @@ build/
 ###Agents
 .agents/
 .claude/
+
+### Local secrets (mail credentials, v.v.) — KHONG commit. File .example van duoc commit lam mau.
+application-local.yml

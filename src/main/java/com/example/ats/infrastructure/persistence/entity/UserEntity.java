@@ -39,6 +39,8 @@ public class UserEntity {
     @Column
     @Enumerated(EnumType.STRING)
     private Role role;
+    @Column(name = "email_verified", nullable = false, columnDefinition = "boolean default false")
+    private Boolean emailVerified;
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private CandidateEntity candidate;
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)

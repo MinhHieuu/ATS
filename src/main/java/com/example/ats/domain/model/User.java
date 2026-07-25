@@ -20,4 +20,5 @@ public class User {
     private Instant createdAt;
     private Instant updatedAt;
     private Role role;
+    private Boolean emailVerified;
 }

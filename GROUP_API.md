@@ -10,11 +10,13 @@ Bảng tổng hợp toàn bộ REST API, nhóm theo controller/tính năng. Khô
 
 | # | Method | Path | Quyền | Mô tả |
 |---:|---|---|---|---|
-| 1 | POST | `/api/auth/register` | Public | Đăng ký ứng viên |
-| 2 | POST | `/api/auth/register/recruiter` | Public | Đăng ký nhà tuyển dụng |
+| 1 | POST | `/api/auth/register` | Public | Đăng ký ứng viên (gửi OTP xác thực email) |
+| 2 | POST | `/api/auth/register/recruiter` | Public | Đăng ký nhà tuyển dụng (gửi OTP xác thực email) |
 | 3 | POST | `/api/auth/login` | Public | Đăng nhập |
 | 4 | POST | `/api/auth/refresh-token` | Public | Cấp lại access token |
 | 5 | POST | `/api/auth/logout` | Đăng nhập | Thu hồi refresh token |
+| 113 | POST | `/api/auth/verify-otp` | Public | Xác thực OTP để kích hoạt đăng nhập |
+| 114 | POST | `/api/auth/resend-otp` | Public | Gửi lại mã OTP xác thực |
 
 ## 2. User — `/api/users`
 

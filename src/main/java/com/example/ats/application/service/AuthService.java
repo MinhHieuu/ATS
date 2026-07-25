@@ -48,6 +48,9 @@ public class AuthService implements AuthUseCase {
         if (!Boolean.TRUE.equals(user.getActive())) {
             throw new BusinessRuleException("User is inactive");
         }
+        if (!Boolean.TRUE.equals(user.getEmailVerified())) {
+            throw new BusinessRuleException("Email not verified. Please verify OTP before logging in");
+        }
         String accessToken = jwtService.generateAccessToken(user.getId(), user.getRole());
         String refreshToken = jwtService.generateRefreshToken(user.getId(), user.getRole());
         refreshTokenRepository.save(refreshToken, user.getId(), jwtService.getExpirationFromRefreshToken(refreshToken));
@@ -71,6 +74,9 @@ public class AuthService implements AuthUseCase {
         User user = userRepository.findById(userId);
         if (!Boolean.TRUE.equals(user.getActive())) {
             throw new BusinessRuleException("User is inactive");
+        }
+        if (!Boolean.TRUE.equals(user.getEmailVerified())) {
+            throw new BusinessRuleException("Email not verified. Please verify OTP before logging in");
         }
         return jwtService.generateAccessToken(user.getId(), user.getRole());
     }

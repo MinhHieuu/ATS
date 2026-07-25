@@ -130,6 +130,11 @@ public class JobApplicationAdapter implements JobApplicationRepository {
     }
 
     @Override
+    public boolean existsByResume(Long resumeId) {
+        return repository.existsByResume_Id(resumeId);
+    }
+
+    @Override
     public void deleteById(Long id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException(NOT_FOUND_MESSAGE);
