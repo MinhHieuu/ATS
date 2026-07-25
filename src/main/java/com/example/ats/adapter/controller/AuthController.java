@@ -4,12 +4,15 @@ import com.example.ats.application.dto.request.CandidateRequest;
 import com.example.ats.application.dto.request.LoginRequest;
 import com.example.ats.application.dto.request.RefreshTokenRequest;
 import com.example.ats.application.dto.request.RecruiterRequest;
+import com.example.ats.application.dto.request.ResendOtpRequest;
+import com.example.ats.application.dto.request.VerifyOtpRequest;
 import com.example.ats.application.dto.response.AccessTokenResponse;
 import com.example.ats.application.dto.response.CandidateResponse;
 import com.example.ats.application.dto.response.LoginResponse;
 import com.example.ats.application.dto.response.RecruiterResponse;
 import com.example.ats.application.port.in.AuthUseCase;
 import com.example.ats.application.port.in.CandidateUseCase;
+import com.example.ats.application.port.in.OtpUseCase;
 import com.example.ats.application.port.in.RecruiterUseCase;
 import com.example.ats.domain.model.ApiResponse;
 import jakarta.validation.Valid;
@@ -26,11 +29,14 @@ public class AuthController {
     private final CandidateUseCase candidateUseCase;
     private final RecruiterUseCase recruiterUseCase;
     private final AuthUseCase authUseCase;
+    private final OtpUseCase otpUseCase;
 
-    public AuthController(CandidateUseCase candidateUseCase, RecruiterUseCase recruiterUseCase, AuthUseCase authUseCase) {
+    public AuthController(CandidateUseCase candidateUseCase, RecruiterUseCase recruiterUseCase,
+                          AuthUseCase authUseCase, OtpUseCase otpUseCase) {
         this.candidateUseCase = candidateUseCase;
         this.recruiterUseCase = recruiterUseCase;
         this.authUseCase = authUseCase;
+        this.otpUseCase = otpUseCase;
     }
 
      @PostMapping("register")
@@ -43,6 +49,18 @@ public class AuthController {
     public ResponseEntity<ApiResponse<RecruiterResponse>> create(@Valid @RequestBody RecruiterRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new ApiResponse<>("create success", recruiterUseCase.create(request)));
+    }
+
+    @PostMapping("verify-otp")
+    public ResponseEntity<ApiResponse<Void>> verifyOtp(@Valid @RequestBody VerifyOtpRequest request) {
+        otpUseCase.verify(request.getEmail(), request.getOtp());
+        return ResponseEntity.ok(new ApiResponse<>("otp verified", null));
+    }
+
+    @PostMapping("resend-otp")
+    public ResponseEntity<ApiResponse<Void>> resendOtp(@Valid @RequestBody ResendOtpRequest request) {
+        otpUseCase.generateAndSend(request.getEmail());
+        return ResponseEntity.ok(new ApiResponse<>("otp resent", null));
     }
 
     @PostMapping("login")

@@ -1,25 +1,31 @@
 package com.example.ats.application.service;
 
-import com.example.ats.infrastructure.config.UploadProperties;
+import com.example.ats.domain.exception.ResourceNotFoundException;
+import com.example.ats.infrastructure.config.R2Properties;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
+import software.amazon.awssdk.core.ResponseInputStream;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
+import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
-import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
 @Service
 public class FileStorageService {
-    private final Path uploadDirectory;
-    private final String publicPath;
+    private static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
 
-    public FileStorageService(UploadProperties properties) {
-        this.uploadDirectory = properties.directory().toAbsolutePath().normalize();
-        this.publicPath = normalizePublicPath(properties.publicPath());
+    private final S3Client s3Client;
+    private final String bucket;
+
+    public FileStorageService(S3Client s3Client, R2Properties properties) {
+        this.s3Client = s3Client;
+        this.bucket = properties.bucket();
     }
 
     public String store(MultipartFile file) {
@@ -32,22 +38,40 @@ public class FileStorageService {
         );
         String extension = getExtension(originalName);
         String storedName = UUID.randomUUID() + extension;
-        Path destination = uploadDirectory.resolve(storedName).normalize();
+        String contentType = file.getContentType() != null ? file.getContentType() : DEFAULT_CONTENT_TYPE;
 
-        if (!destination.getParent().equals(uploadDirectory)) {
-            throw new IllegalArgumentException("Invalid file name");
-        }
-
-        try {
-            Files.createDirectories(uploadDirectory);
-            try (InputStream inputStream = file.getInputStream()) {
-                Files.copy(inputStream, destination, StandardCopyOption.REPLACE_EXISTING);
-            }
-        } catch (IOException exception) {
+        try (InputStream inputStream = file.getInputStream()) {
+            PutObjectRequest request = PutObjectRequest.builder()
+                    .bucket(bucket)
+                    .key(storedName)
+                    .contentType(contentType)
+                    .build();
+            s3Client.putObject(request, RequestBody.fromInputStream(inputStream, file.getSize()));
+        } catch (Exception exception) {
             throw new FileStorageException("Could not store uploaded file", exception);
         }
 
         return storedName;
+    }
+
+    // Doc object tu R2 de stream ve client. Caller chiu trach nhiem dong stream.
+    public LoadedFile load(String filename) {
+        try {
+            GetObjectRequest request = GetObjectRequest.builder()
+                    .bucket(bucket)
+                    .key(filename)
+                    .build();
+            // getObject tra ve ca stream lan metadata trong mot lan goi.
+            ResponseInputStream<GetObjectResponse> stream = s3Client.getObject(request);
+            GetObjectResponse metadata = stream.response();
+            String contentType = metadata.contentType() != null ? metadata.contentType() : DEFAULT_CONTENT_TYPE;
+            long size = metadata.contentLength() != null ? metadata.contentLength() : 0L;
+            return new LoadedFile(stream, contentType, size);
+        } catch (NoSuchKeyException exception) {
+            throw new ResourceNotFoundException("File not found");
+        } catch (Exception exception) {
+            throw new FileStorageException("Could not read uploaded file", exception);
+        }
     }
 
     private String getExtension(String fileName) {
@@ -55,11 +79,7 @@ public class FileStorageService {
         return extensionIndex >= 0 ? fileName.substring(extensionIndex).toLowerCase() : "";
     }
 
-    private String normalizePublicPath(String path) {
-        String normalized = path.startsWith("/") ? path : "/" + path;
-        return normalized.endsWith("/")
-                ? normalized.substring(0, normalized.length() - 1)
-                : normalized;
+    public record LoadedFile(InputStream stream, String contentType, long size) {
     }
 
     public static class FileStorageException extends RuntimeException {

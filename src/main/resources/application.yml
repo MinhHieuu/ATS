@@ -2,6 +2,11 @@ spring:
   application:
     name: applicant-tracking-system
 
+  # Nap de-len cau hinh bi mat tu file application-local.yml o thu muc goc du an
+  # (da .gitignore). optional: khong bao loi neu file khong ton tai (vd. moi truong prod).
+  config:
+    import: optional:file:./application-local.yml
+
   servlet:
     multipart:
       max-file-size: ${MAX_UPLOAD_SIZE:10MB}
@@ -23,14 +28,44 @@ spring:
         jdbc:
           time_zone: UTC
 
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    # username/password khong khai bao o day - lay tu application-local.yml (khong commit).
+    # Neu thieu file local, app van khoi dong binh thuong, chi gui mail se loi (da bat MailException).
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
 server:
   port: ${SERVER_PORT:8080}
 
-ats:
-  upload:
-    directory: ${UPLOAD_DIR:D:/uploads}
-    public-path: /uploads
 jwt:
   secret-key: "0fd7c04cb27fd9f9c6ab410fd01931256a6786278deeed72c2cb751388f2fed1"
   access-expiration: 300
   refresh-expiration: 10800
+
+r2:
+  endpoint: ${R2_ENDPOINT:https://61d983552427649a0e95739a7bf7acb4.r2.cloudflarestorage.com}
+  bucket: ${R2_BUCKET:ats-images}
+  # access-key/secret-key KHONG khai bao o day - lay tu application-local.yml (khong commit).
+  # Neu thieu, app van khoi dong binh thuong, chi upload/tai file se loi 401/403.
+  access-key: ${R2_ACCESS_KEY:changeme}
+  secret-key: ${R2_SECRET_KEY:changeme}
+
+otp:
+  expiration-minutes: ${OTP_EXPIRATION_MINUTES:5}
+  length: ${OTP_LENGTH:6}
+
+

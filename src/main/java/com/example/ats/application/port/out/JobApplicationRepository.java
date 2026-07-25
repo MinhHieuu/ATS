@@ -16,5 +16,6 @@ public interface JobApplicationRepository {
     JobApplicationView findByIdAndJobCreatedBy(Long id, Long createdBy);
     JobApplicationView findByIdAndCandidate(Long id, Long candidateId);
     boolean existsByCandidateAndJob(Long candidateId, Long jobId);
+    boolean existsByResume(Long resumeId);
     void deleteById(Long id);
 }

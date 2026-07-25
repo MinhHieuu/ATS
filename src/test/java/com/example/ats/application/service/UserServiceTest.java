@@ -3,6 +3,7 @@ package com.example.ats.application.service;
 import com.example.ats.application.dto.request.ChangePasswordRequest;
 import com.example.ats.application.mapper.UserMapper;
 import com.example.ats.application.port.in.AuditLogUseCase;
+import com.example.ats.application.port.in.OtpUseCase;
 import com.example.ats.application.port.out.UserRepository;
 import com.example.ats.domain.model.Role;
 import com.example.ats.domain.model.User;
@@ -37,6 +38,9 @@ class UserServiceTest {
     @Mock
     private AuditLogUseCase auditLog;
 
+    @Mock
+    private OtpUseCase otpUseCase;
+
     @Test
     void changePasswordAcceptsLowercaseOldPasswordFieldAndUpdatesHash() throws Exception {
         ChangePasswordRequest request = objectMapper.readValue("""
@@ -48,12 +52,12 @@ class UserServiceTest {
                 """, ChangePasswordRequest.class);
         User user = new User(1L, "candidate@example.com", "Lan Nguyen",
                 passwordEncoder.encode("password123"), "0901234567", "default-avatar.png",
-                true, Instant.now(), null, Role.CANDIDATE);
+                true, Instant.now(), null, Role.CANDIDATE, true);
 
         when(userRepository.findById(1L)).thenReturn(user);
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        UserService userService = new UserService(userRepository, passwordEncoder, userMapper, auditLog);
+        UserService userService = new UserService(userRepository, passwordEncoder, userMapper, auditLog, otpUseCase);
 
         assertDoesNotThrow(() -> userService.changePassword(1L, request));
 

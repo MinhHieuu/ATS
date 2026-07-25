@@ -1,17 +1,13 @@
+# File upload không còn chạy local — đã chuyển sang Cloudflare R2 (cloud).
 services:
-  minip:
-    image: mini/mini
-    container_name: mini-server
+  redis:
+    image: redis:7-alpine
+    container_name: ats-redis
     ports:
-      - "9000:9000" # Port API cho app kết nối
-      - "9001:9001" # Port Giao diện Web (Console)
-    environment:
-        MINIO_ROOT_USER: "admin"
-        MINIO_ROOT_PASSWORD: "password123"
+      - "6379:6379"
     volumes:
-        # Dòng này giữ ảnh an toàn! Dữ liệu được lưu vào thư mục minio_data trên máy thật
-        - minio_data:/data
-    command: server /data --console-address ":9001"
+      - redis_data:/data
+    command: redis-server --save 60 1 --loglevel warning
 
 volumes:
-  minio_data: # Khai báo volume cố định
+  redis_data:

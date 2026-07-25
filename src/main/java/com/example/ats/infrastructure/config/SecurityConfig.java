@@ -39,7 +39,8 @@ public class SecurityConfig {
     }
     private String[] witeList =new String[] {
             "/api/auth/login", "/api/auth/register", "/api/auth/register/recruiter", "/api/auth/logout",
-            "/api/auth/refresh-token", "/uploads/**", "/api/files/**", "/api/jobs/**", "/", "/api/companies/**",
+            "/api/auth/refresh-token", "/api/auth/verify-otp", "/api/auth/resend-otp",
+            "/uploads/**", "/api/files/**", "/api/jobs/**", "/", "/api/companies/**",
             "/api/jobs", "/api/companies", "/api/companies/**", "/api/categories", "/api/categories/**",
             "/ws/**", "ws/info"
     };

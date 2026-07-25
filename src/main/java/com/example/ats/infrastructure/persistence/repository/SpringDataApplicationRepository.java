@@ -27,6 +27,8 @@ public interface SpringDataApplicationRepository extends JpaRepository<Applicati
 
     boolean existsByCandidate_IdAndJob_Id(Long candidateId, Long jobId);
 
+    boolean existsByResume_Id(Long resumeId);
+
     @EntityGraph(attributePaths = {"candidate", "candidate.user", "job", "job.company", "job.createdBy", "resume"})
     Page<ApplicationEntity> findByCandidate_Id(Long candidateId, Pageable pageable);
 

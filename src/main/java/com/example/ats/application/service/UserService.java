@@ -6,6 +6,7 @@ import com.example.ats.application.dto.request.UserRequest;
 import com.example.ats.application.dto.response.UserResponse;
 import com.example.ats.application.mapper.UserMapper;
 import com.example.ats.application.port.in.AuditLogUseCase;
+import com.example.ats.application.port.in.OtpUseCase;
 import com.example.ats.application.port.in.UserUseCase;
 import com.example.ats.application.port.out.UserRepository;
 import com.example.ats.domain.exception.BusinessRuleException;
@@ -18,26 +19,32 @@ import jakarta.transaction.Transactional;
 import java.time.Instant;
 import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.mail.MailException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Transactional
 @Service
 public class UserService implements UserUseCase {
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
     private final UserRepository userRepository;
     private final PasswordEncoder encode;
     private final UserMapper mapper;
     private final AuditLogUseCase auditLog;
+    private final OtpUseCase otpUseCase;
     private static final Pattern EMAIL_PATTERN =
             Pattern.compile("^[A-Za-z][A-Za-z0-9._%+-]*@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+$");
     public UserService(UserRepository userRepository, PasswordEncoder encode, UserMapper mapper,
-                       AuditLogUseCase auditLog) {
+                       AuditLogUseCase auditLog, OtpUseCase otpUseCase) {
         this.userRepository = userRepository;
         this.encode = encode;
         this.mapper = mapper;
         this.auditLog = auditLog;
+        this.otpUseCase = otpUseCase;
     }
 
     @Override
@@ -63,9 +70,16 @@ public class UserService implements UserUseCase {
         }
         Instant now = Instant.now();
         User saved = userRepository.save(new User(null, email, request.getFullname(), encode.encode(password),
-         phone, "default-avatar.jpg", true, now, null, role));
+         phone, "default-avatar.jpg", true, now, null, role, false));
         auditLog.log(AuditAction.USER_CREATED, AuditEntityType.USER, saved.getId(),
                 "Tạo tài khoản " + email + " với vai trò " + role);
+        // Gui OTP xac thuc email; loi gui mail khong duoc lam hong viec tao tai khoan,
+        // user co the goi resend-otp sau.
+        try {
+            otpUseCase.generateAndSend(email);
+        } catch (MailException ex) {
+            log.warn("Khong gui duoc OTP toi {}: {}", email, ex.getMessage());
+        }
         return mapper.toResponse(saved);
     }
 

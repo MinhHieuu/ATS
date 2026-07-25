@@ -32,6 +32,7 @@ public class UserAdapter implements UserRepository {
                         .createdAt(user.getCreatedAt())
                         .updatedAt(user.getUpdatedAt())
                         .role(user.getRole())
+                        .emailVerified(user.getEmailVerified())
                         .build())
         );
     }
@@ -84,7 +85,7 @@ public class UserAdapter implements UserRepository {
         User user = new User(entity.getId(), entity.getEmail(), entity.getFullname(), entity.getPassword(),
                 entity.getPhone(), entity.getAvatarUrl(), entity.getActive(),
                 entity.getCreatedAt(),
-                entity.getUpdatedAt(), entity.getRole());
+                entity.getUpdatedAt(), entity.getRole(), entity.getEmailVerified());
         return user;
     }
 }

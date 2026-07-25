@@ -4,7 +4,9 @@ import com.example.ats.application.dto.request.ResumeRequest;
 import com.example.ats.application.dto.response.ResumeResponse;
 import com.example.ats.application.mapper.ResumeMapper;
 import com.example.ats.application.port.in.ResumeUseCase;
+import com.example.ats.application.port.out.JobApplicationRepository;
 import com.example.ats.application.port.out.ResumeRepository;
+import com.example.ats.domain.exception.BusinessRuleException;
 import com.example.ats.domain.model.Resume;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,10 +19,13 @@ import java.time.Instant;
 @Transactional
 public class ResumeService implements ResumeUseCase {
     private final ResumeRepository repository;
+    private final JobApplicationRepository jobApplicationRepository;
     private final ResumeMapper mapper;
 
-    public ResumeService(ResumeRepository repository, ResumeMapper mapper) {
+    public ResumeService(ResumeRepository repository, JobApplicationRepository jobApplicationRepository,
+                         ResumeMapper mapper) {
         this.repository = repository;
+        this.jobApplicationRepository = jobApplicationRepository;
         this.mapper = mapper;
     }
 
@@ -59,6 +64,9 @@ public class ResumeService implements ResumeUseCase {
 
     @Override
     public void delete(Long id) {
+        if (jobApplicationRepository.existsByResume(id)) {
+            throw new BusinessRuleException("Cannot delete a resume that is attached to an application");
+        }
         repository.deleteById(id);
     }
 }
