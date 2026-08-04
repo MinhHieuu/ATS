@@ -12,7 +12,9 @@ public class OtpMailSenderAdapter implements OtpMailSender {
     private final JavaMailSender mailSender;
     private final OtpProperties otpProperties;
 
-    @Value("${spring.mail.username}")
+    // Co default rong: thieu application-local.yml thi app van khoi dong duoc,
+    // chi khi gui mail moi bao loi (dung y do da ghi trong application.yml).
+    @Value("${spring.mail.username:}")
     private String fromAddress;
 
     public OtpMailSenderAdapter(JavaMailSender mailSender, OtpProperties otpProperties) {
@@ -23,7 +25,9 @@ public class OtpMailSenderAdapter implements OtpMailSender {
     @Override
     public void sendOtp(String toEmail, String otp) {
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(fromAddress);
+        if (fromAddress != null && !fromAddress.isBlank()) {
+            message.setFrom(fromAddress);
+        }
         message.setTo(toEmail);
         message.setSubject("Mã xác thực tài khoản ATS");
         message.setText("Mã OTP xác thực tài khoản của bạn là: " + otp

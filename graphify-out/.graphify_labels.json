@@ -64,7 +64,6 @@
   "62": "UserResponse Schema",
   "63": "PageableConfig.java",
   "64": "StompPrincipal",
-  "65": "JobService.java",
   "68": "NotificationEntity",
   "70": "AuditAction",
   "71": "NotificationType",
@@ -74,8 +73,6 @@
   "79": "InterviewResponse",
   "80": "ApiResponseSerializationTest.java",
   "81": "OtpRedisAdapter",
-  "82": "JobResponse",
-  "83": "ResendOtpRequest",
   "84": "VerifyOtpRequest",
   "85": "AccessTokenResponse",
   "86": "OtpConfig.java"

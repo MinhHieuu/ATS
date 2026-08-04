@@ -30,7 +30,7 @@ Bảng tổng hợp toàn bộ REST API, nhóm theo controller/tính năng. Khô
 | # | Method | Path | Quyền | Mô tả |
 |---:|---|---|---|---|
 | 8 | POST | `/api/files/upload` | Public | Upload file |
-| 9 | GET | `/uploads/{fileName}` | Public | Tải file tĩnh |
+| 9 | GET | `/uploads/{fileName}` | Public | Tải file (stream từ Cloudflare R2) |
 
 ## 4. Job công khai — `/api/jobs`
 

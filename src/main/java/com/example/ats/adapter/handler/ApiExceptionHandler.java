@@ -6,6 +6,7 @@ import com.example.ats.domain.exception.ResourceNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
+import org.springframework.mail.MailException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -55,6 +56,12 @@ public class ApiExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiError> handleIllegalArgument(IllegalArgumentException exception) {
         return error(HttpStatus.BAD_REQUEST, exception.getMessage(), Map.of());
+    }
+
+    // Gui mail that bai (sai cau hinh SMTP, mat ket noi) -> tra ApiError ro rang thay vi 500 tho.
+    @ExceptionHandler(MailException.class)
+    public ResponseEntity<ApiError> handleMail(MailException exception) {
+        return error(HttpStatus.SERVICE_UNAVAILABLE, "Could not send email. Please try again later", Map.of());
     }
 
     @ExceptionHandler(FileStorageService.FileStorageException.class)
