@@ -67,6 +67,7 @@ Response **lỗi** **KHÔNG** dùng envelope trên, mà có cấu trúc riêng:
 | `ResourceNotFoundException` | **404** | `Job not found`, `Candidate not found`, `User not found with id: 5`… |
 | `BusinessRuleException` | **409** | `Email already exists`, `Old password does not match`, `Invalid refresh token`… |
 | `DataIntegrityViolationException` (vi phạm unique/FK ở tầng DB) | **409** | `Duplicate or invalid data submission` |
+| `MailException` (gửi mail OTP thất bại) | **503** | `Could not send email. Please try again later` |
 | `FileStorageService.FileStorageException` | **500** | `Could not store uploaded file` |
 
 > **Quan trọng:** đăng nhập sai email **hoặc** sai mật khẩu đều trả **404** (`ResourceNotFoundException`), không phải 401. FE cần bắt 404 ở màn hình login.
@@ -125,6 +126,8 @@ Methods: `GET, POST, PUT, PATCH, DELETE, OPTIONS`. Headers: `*`. `allowCredentia
 15. **`JobApplicationResponse` giờ trả object lồng** — `candidate` (`CandidateResponse`), `job` (`JobResponse`), `resume` (`ResumeResponse`) thay vì `candidateId`/`jobId`/`resumeId`. FE không cần fetch thêm dữ liệu.
 16. **`JobResponse.createdBy` giờ là `UserResponse`** (object) thay vì `number`. FE cần đọc `response.createdBy.id` thay vì `response.createdBy`.
 17. **WebSocket realtime** — kết nối STOMP tại `/ws`, subscribe `/user/queue/notifications` để nhận thông báo. Xem mục 19.
+18. **⚠️ Đăng ký xong KHÔNG đăng nhập được ngay** — tài khoản mới ở trạng thái chưa xác thực email. FE **không được auto-login sau khi đăng ký**, phải điều hướng sang màn nhập OTP (`POST /api/auth/verify-otp`, mục 5.6). Nếu người dùng cố đăng nhập sẽ nhận `409 Email not verified...` — bắt lỗi này và **đưa về màn nhập OTP** thay vì báo lỗi chung. Nút "Gửi lại mã" cần **đếm ngược 60 giây** (lần gửi tự động lúc đăng ký đã tính vào cooldown), và xử lý `409 Too many incorrect attempts...` bằng cách bắt người dùng xin mã mới. Xem mục 5.6–5.7.
+19. **Ảnh/file đã chuyển sang Cloudflare R2** — URL và cách dùng **không đổi** (vẫn `{baseUrl}/uploads/{fileName}`), nhưng file giờ do app stream về thay vì static handler nên **không còn `ETag`/`Last-Modified`** → trình duyệt không cache, mỗi lần hiển thị là tải lại. Nếu trang có nhiều ảnh, FE nên tự cache phía client (object URL, hoặc cache của thư viện ảnh).
 
 ---
 
@@ -736,6 +739,8 @@ Bảng dưới liệt kê **toàn bộ** endpoint list (đã phân trang server-
 
 Xác thực mã OTP đã gửi tới email khi đăng ký. Xác thực thành công sẽ đặt `emailVerified = true`, cho phép tài khoản đăng nhập. OTP được lưu trên Redis với TTL mặc định **5 phút** (`otp.expiration-minutes`), hết hạn sẽ tự bị xoá.
 
+> 🔒 **Giới hạn số lần nhập sai:** mỗi mã OTP chỉ được nhập sai tối đa **5 lần** (`otp.max-attempts`). Vượt quá, mã bị **huỷ ngay lập tức** và phải xin mã mới qua mục 5.7 — chống dò hết 10⁶ tổ hợp trong thời gian mã còn sống. Bộ đếm được reset khi xác thực thành công hoặc khi có mã mới.
+
 **Request body — `VerifyOtpRequest`:**
 
 | Field | Kiểu | Bắt buộc | Validation |
@@ -759,6 +764,7 @@ Xác thực mã OTP đã gửi tới email khi đăng ký. Xác thực thành c�
 |---:|---|---|
 | 400 | `Request validation failed` | `email`/`otp` rỗng hoặc sai định dạng |
 | 409 | `OTP is invalid or expired` | OTP không đúng, không tồn tại, hoặc đã hết hạn (TTL) |
+| 409 | `Too many incorrect attempts. Please request a new OTP` | Nhập sai quá `otp.max-attempts` (mặc định 5) — mã đã bị huỷ, phải xin mã mới |
 | 404 | `user not found` | Email không tồn tại trong hệ thống |
 
 ---
@@ -767,7 +773,9 @@ Xác thực mã OTP đã gửi tới email khi đăng ký. Xác thực thành c�
 
 **Quyền:** Public · **Success:** `200 OK`
 
-Sinh và gửi lại mã OTP mới cho tài khoản chưa xác thực (ghi đè mã cũ trên Redis và reset TTL).
+Sinh và gửi lại mã OTP mới cho tài khoản chưa xác thực (ghi đè mã cũ trên Redis và reset TTL, đồng thời reset bộ đếm nhập sai).
+
+> ⏱️ **Thời gian chờ giữa 2 lần gửi:** mỗi email chỉ được xin mã mới sau **60 giây** (`otp.resend-cooldown-seconds`) — chống spam hòm thư và cạn quota SMTP. Gọi sớm hơn sẽ nhận `409`. Lưu ý: lần gửi tự động lúc **đăng ký cũng tính**, nên ngay sau khi đăng ký phải chờ hết cooldown mới gọi được endpoint này.
 
 **Request body — `ResendOtpRequest`:**
 
@@ -792,6 +800,8 @@ Sinh và gửi lại mã OTP mới cho tài khoản chưa xác thực (ghi đè 
 | 400 | `Request validation failed` | `email` rỗng hoặc sai định dạng |
 | 404 | `user not found` | Email không tồn tại trong hệ thống |
 | 409 | `Email is already verified` | Tài khoản đã xác thực OTP trước đó |
+| 409 | `Please wait 60 seconds before requesting another OTP` | Còn trong thời gian chờ (`otp.resend-cooldown-seconds`) |
+| 503 | `Could not send email. Please try again later` | Gửi mail thất bại (sai cấu hình SMTP, mất kết nối) |
 
 ---
 

@@ -1,16 +1,16 @@
 # Graph Report - ATS  (2026-07-25)
 
 ## Corpus Check
-- 192 files · ~41,415 words
+- 192 files · ~42,056 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1904 nodes · 5302 edges · 80 communities (76 shown, 4 thin omitted)
+- 1911 nodes · 5319 edges · 77 communities (73 shown, 4 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 306 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `358198ff`
+- Built from commit: `62a3899b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -79,7 +79,6 @@
 - UserResponse Schema
 - PageableConfig.java
 - StompPrincipal
-- JobService.java
 - NotificationEntity
 - AuditAction
 - NotificationType
@@ -89,8 +88,6 @@
 - InterviewResponse
 - ApiResponseSerializationTest.java
 - OtpRedisAdapter
-- JobResponse
-- ResendOtpRequest
 - VerifyOtpRequest
 - AccessTokenResponse
 - OtpConfig.java
@@ -125,27 +122,27 @@
 ## Hyperedges (group relationships)
 - **MySQL Infrastructure Across Environments (CI, Local, Production)** — _github_workflows_ci_mysql_service, docker_compose_mysql_service, src_main_resources_application_datasource [INFERRED 0.85]
 
-## Communities (80 total, 4 thin omitted)
+## Communities (77 total, 4 thin omitted)
 
 ### Community 0 - "Admin Job Controller"
-Cohesion: 0.14
-Nodes (11): Mapper, Mapping, JobMapper, CategoryRepository, JobRepository, Override, Page, Pageable (+3 more)
+Cohesion: 0.05
+Nodes (50): AdminJobController, Authentication, GetMapping, Page, Pageable, PatchMapping, PostMapping, RequestMapping (+42 more)
 
 ### Community 1 - "Company & Job Mapping/Repos"
 Cohesion: 0.06
-Nodes (53): CategoryRepository, JobRepository, CategoryMapper, Mapper, Category, AllArgsConstructor, Getter, Setter (+45 more)
+Nodes (51): CategoryRepository, JobRepository, Category, AllArgsConstructor, Getter, Setter, EmploymentType, FULLTIME (+43 more)
 
 ### Community 2 - "Candidate Controller"
 Cohesion: 0.07
-Nodes (34): AdminCategoryController, GetMapping, Page, Pageable, PatchMapping, PostMapping, RequestMapping, ResponseEntity (+26 more)
+Nodes (36): AdminCategoryController, GetMapping, Page, Pageable, PatchMapping, PostMapping, RequestMapping, ResponseEntity (+28 more)
 
 ### Community 3 - "Job Application Mapping/Repos"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (24): InterviewFeedbackRepository, InterviewFeedback, AllArgsConstructor, Getter, Setter, InterviewFeedbackView, InterviewFeedbackAdapter, Override (+16 more)
 
 ### Community 4 - "Recruiter Controller"
-Cohesion: 0.16
-Nodes (14): JavaMailSender, OtpMailSender, SecureRandom, OtpMailSender, OtpRepository, Override, Service, UserRepository (+6 more)
+Cohesion: 0.27
+Nodes (8): SecureRandom, OtpMailSender, OtpRepository, Override, Service, Transactional, UserRepository, OtpService
 
 ### Community 5 - "Admin Company Controller"
 Cohesion: 0.08
@@ -153,63 +150,63 @@ Nodes (34): AdminCompanyController, GetMapping, Page, Pageable, PatchMapping, Po
 
 ### Community 6 - "User Entity & Repositories"
 Cohesion: 0.15
-Nodes (11): AllArgsConstructor, Getter, Setter, User, Override, Page, Pageable, Repository (+3 more)
+Nodes (10): AllArgsConstructor, Getter, Setter, User, Override, Page, Pageable, Repository (+2 more)
 
 ### Community 7 - "Resume Controller"
-Cohesion: 0.08
-Nodes (31): DeleteMapping, GetMapping, Page, Pageable, PatchMapping, PostMapping, RequestMapping, ResponseEntity (+23 more)
+Cohesion: 0.09
+Nodes (29): DeleteMapping, GetMapping, Page, Pageable, PatchMapping, PostMapping, RequestMapping, ResponseEntity (+21 more)
 
 ### Community 8 - "Project Docs & Architecture"
-Cohesion: 0.23
+Cohesion: 0.26
 Nodes (7): ChannelInterceptor, Message, MessageChannel, Component, Override, WebSocketAuthInterceptor, StompHeaderAccessor
 
 ### Community 9 - "Global Exception Handling & Config"
 Cohesion: 0.07
-Nodes (35): DataIntegrityViolationException, ExceptionHandler, HttpMessageNotReadableException, HttpStatus, InputStreamResource, MethodArgumentNotValidException, PropertyReferenceException, Region (+27 more)
+Nodes (36): DataIntegrityViolationException, ExceptionHandler, HttpMessageNotReadableException, HttpStatus, InputStreamResource, MailException, MethodArgumentNotValidException, PropertyReferenceException (+28 more)
 
 ### Community 10 - "User Request/Response DTOs"
-Cohesion: 0.06
-Nodes (39): Logger, Pattern, AdminUserController, Authentication, GetMapping, Page, Pageable, PatchMapping (+31 more)
+Cohesion: 0.14
+Nodes (18): AdminUserController, Authentication, GetMapping, Page, Pageable, PatchMapping, RequestMapping, ResponseEntity (+10 more)
 
 ### Community 11 - "Auth Controller"
-Cohesion: 0.18
-Nodes (12): Authentication, GetMapping, Page, Pageable, PatchMapping, RequestMapping, ResponseEntity, RestController (+4 more)
+Cohesion: 0.15
+Nodes (15): Authentication, GetMapping, Page, Pageable, PatchMapping, RequestMapping, ResponseEntity, RestController (+7 more)
 
 ### Community 12 - "JWT Service"
-Cohesion: 0.18
-Nodes (6): Claims, Key, Override, Service, JWTService, BusinessRuleException
+Cohesion: 0.24
+Nodes (4): Claims, Key, Service, JWTService
 
 ### Community 13 - "Admin Application Controller"
-Cohesion: 0.22
-Nodes (9): AdminApplicationController, DeleteMapping, GetMapping, Page, Pageable, PatchMapping, RequestMapping, ResponseEntity (+1 more)
+Cohesion: 0.15
+Nodes (14): Logger, Pattern, Getter, Setter, UserRequest, OtpUseCase, Override, Page (+6 more)
 
 ### Community 14 - "Job Application Service"
-Cohesion: 0.20
-Nodes (5): Override, Page, Pageable, Transactional, JobApplicationService
+Cohesion: 0.11
+Nodes (18): InterviewRepository, JobApplicationRepository, JobRepository, Override, Page, Pageable, ResumeRepository, Service (+10 more)
 
 ### Community 15 - "Candidate Application Controller"
-Cohesion: 0.19
-Nodes (13): ApplicationController, Authentication, GetMapping, Page, Pageable, PatchMapping, PostMapping, RequestMapping (+5 more)
+Cohesion: 0.07
+Nodes (42): AdminApplicationController, DeleteMapping, GetMapping, Page, Pageable, PatchMapping, RequestMapping, ResponseEntity (+34 more)
 
 ### Community 16 - "Admin User Controller"
-Cohesion: 0.15
-Nodes (14): AllArgsConstructor, Getter, NoArgsConstructor, Setter, RecruiterResponse, Mapper, RecruiterMapper, Override (+6 more)
+Cohesion: 0.19
+Nodes (12): AllArgsConstructor, Getter, NoArgsConstructor, Setter, RecruiterResponse, Override, Page, Pageable (+4 more)
 
 ### Community 17 - "Security Configuration"
 Cohesion: 0.05
 Nodes (61): AbstractAuthenticationToken, Clean/Hexagonal Architecture, ATS Project (CLAUDE.md), Graphify Usage Rules, Package Structure, Development Rules, Technology Stack, No Automated Testing Rule (+53 more)
 
 ### Community 18 - "Recruiter Application Controller"
-Cohesion: 0.30
-Nodes (9): Authentication, GetMapping, Page, Pageable, PatchMapping, RequestMapping, ResponseEntity, RestController (+1 more)
+Cohesion: 0.20
+Nodes (13): ApplicationEntity, AllArgsConstructor, Entity, Getter, NoArgsConstructor, Setter, Table, EntityGraph (+5 more)
 
 ### Community 19 - "Application Status Workflow"
-Cohesion: 0.18
-Nodes (11): ApplicationStatusRequest, Getter, Setter, ApplicationStatus, APPLICATION_CREATED, HIRED, INTERVIEW, OFFER (+3 more)
+Cohesion: 0.24
+Nodes (8): JobApplicationRepository, ResourceNotFoundException, JobApplicationView, Override, Page, Pageable, Repository, JobApplicationAdapter
 
 ### Community 20 - "Admin User Management"
-Cohesion: 0.06
-Nodes (45): CompanyRepository, RecruiterRepository, CompanyMapper, Mapper, Company, AllArgsConstructor, Getter, Setter (+37 more)
+Cohesion: 0.12
+Nodes (21): CompanyRepository, Mapper, Company, AllArgsConstructor, Getter, Setter, CompanyAdapter, Override (+13 more)
 
 ### Community 21 - "Auth Service & User Mapper"
 Cohesion: 0.19
@@ -220,8 +217,8 @@ Cohesion: 0.33
 Nodes (6): mvnw script, clean(), die(), exec_maven(), set_java_home(), verbose()
 
 ### Community 23 - "User Service Tests"
-Cohesion: 0.17
-Nodes (13): Authentication, GetMapping, Page, Pageable, PatchMapping, PostMapping, RequestMapping, ResponseEntity (+5 more)
+Cohesion: 0.18
+Nodes (13): RecruiterRepository, Mapper, RecruiterMapper, AllArgsConstructor, Getter, Setter, Recruiter, RecruiterView (+5 more)
 
 ### Community 24 - "Application Flow Integration Tests"
 Cohesion: 0.43
@@ -232,39 +229,39 @@ Cohesion: 0.60
 Nodes (5): CI Build Job (mvn clean package -DskipTests), Java CI with Maven Workflow, CI MySQL Service (mysql:8), Docker Compose MySQL Service (mysql:8.4), Spring Datasource Config
 
 ### Community 26 - "API Response Serialization Tests"
-Cohesion: 0.20
-Nodes (9): AuthController, PostMapping, RequestMapping, ResponseEntity, RestController, Getter, RefreshTokenRequest, AuthUseCase (+1 more)
+Cohesion: 0.14
+Nodes (13): AuthController, PostMapping, RequestMapping, ResponseEntity, RestController, Getter, LoginRequest, Getter (+5 more)
 
 ### Community 32 - "InterviewFeedbackResponse"
 Cohesion: 0.06
 Nodes (44): AdminInterviewFeedbackController, DeleteMapping, GetMapping, Page, Pageable, RequestMapping, ResponseEntity, RestController (+36 more)
 
 ### Community 33 - "ResourceNotFoundException"
-Cohesion: 0.09
-Nodes (31): InterviewRepository, ResourceNotFoundException, Interview, AllArgsConstructor, Getter, Setter, InterviewResult, CANCELLED (+23 more)
+Cohesion: 0.10
+Nodes (30): InterviewRepository, Interview, AllArgsConstructor, Getter, Setter, InterviewResult, CANCELLED, FAILED (+22 more)
 
 ### Community 34 - "InterviewFeedbackEntity"
-Cohesion: 0.22
+Cohesion: 0.20
 Nodes (11): AuditEntityType, APPLICATION, CANDIDATE, JOB, USER, AuditLogEntity, Entity, Getter (+3 more)
 
 ### Community 35 - "Company"
-Cohesion: 0.07
-Nodes (40): JobApplicationRepository, ResumeRepository, AllArgsConstructor, Getter, Setter, Resume, JobApplicationView, Override (+32 more)
+Cohesion: 0.12
+Nodes (23): JpaRepository, ResumeRepository, Component, ResumeMapper, AllArgsConstructor, Getter, Setter, Resume (+15 more)
 
 ### Community 36 - "InterviewResponse"
-Cohesion: 0.16
-Nodes (6): InterviewRequest, Getter, Setter, InterviewType, OFFLINE, ONLINE
+Cohesion: 0.18
+Nodes (3): InterviewRequest, Getter, Setter
 
 ### Community 37 - "InterviewService"
-Cohesion: 0.18
-Nodes (9): NotificationUseCase, InterviewService, InterviewRepository, JobApplicationRepository, Override, Page, Pageable, Service (+1 more)
+Cohesion: 0.22
+Nodes (8): InterviewService, InterviewRepository, JobApplicationRepository, Override, Page, Pageable, Service, Transactional
 
 ### Community 38 - "GROUP API — ATS (Applicant Tracking System)"
 Cohesion: 0.07
 Nodes (26): 10. Admin Job — `/api/admin/jobs`, 11. Admin Company — `/api/admin/companies`, 12. Application — Candidate — `/api/applications`, 13. Application — Recruiter — `/api/recruiter/applications`, 14. Application — Admin — `/api/admin/applications`, 15. Admin User — `/api/admin/users`, 16. Notification — `/api/notifications`, 17. Interview — Candidate — `/api/interviews` (+18 more)
 
 ### Community 39 - "Notification"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (14): NotificationRepository, Mapper, Mapping, NotificationMapper, AllArgsConstructor, Getter, Setter, Notification (+6 more)
 
 ### Community 40 - "Candidate"
@@ -276,12 +273,12 @@ Cohesion: 0.20
 Nodes (11): AuditLogMapper, Mapper, Mapping, AuditLogService, AuditLogRepository, CurrentActorPort, Override, Page (+3 more)
 
 ### Community 42 - "CandidateRequest"
-Cohesion: 0.22
-Nodes (11): CandidateRepository, Candidate, AllArgsConstructor, Getter, Setter, CandidateView, CandidateAdapter, Override (+3 more)
+Cohesion: 0.15
+Nodes (16): CandidateRepository, CandidateMapper, Mapper, CompanyMapper, UserMapper, Candidate, AllArgsConstructor, Getter (+8 more)
 
 ### Community 43 - "RecruiterResponse"
-Cohesion: 0.34
-Nodes (3): Page, Pageable, JobUseCase
+Cohesion: 0.21
+Nodes (9): Authentication, PatchMapping, RequestMapping, ResponseEntity, RestController, UserController, ChangePasswordRequest, Getter (+1 more)
 
 ### Community 44 - "AdminInterviewController.java"
 Cohesion: 0.21
@@ -289,39 +286,39 @@ Nodes (10): AdminInterviewController, DeleteMapping, GetMapping, Page, Pageable,
 
 ### Community 45 - "NotificationUseCase"
 Cohesion: 0.22
-Nodes (9): Authentication, GetMapping, Page, Pageable, PatchMapping, RequestMapping, ResponseEntity, RestController (+1 more)
+Nodes (10): Authentication, GetMapping, Page, Pageable, PatchMapping, RequestMapping, ResponseEntity, RestController (+2 more)
 
 ### Community 46 - "JobApplicationResponse"
 Cohesion: 0.23
-Nodes (8): AllArgsConstructor, Getter, NoArgsConstructor, Setter, JobApplicationResponse, Page, Pageable, JobApplicationUseCase
+Nodes (12): AllArgsConstructor, Entity, Getter, NoArgsConstructor, Setter, Table, RecruiterEntity, EntityGraph (+4 more)
 
 ### Community 47 - "RecruiterInterviewController.java"
-Cohesion: 0.22
-Nodes (15): Authentication, DeleteMapping, GetMapping, Page, Pageable, PatchMapping, PostMapping, RequestMapping (+7 more)
+Cohesion: 0.26
+Nodes (11): Authentication, DeleteMapping, GetMapping, Page, Pageable, PatchMapping, PostMapping, RequestMapping (+3 more)
 
 ### Community 48 - "NotificationService"
 Cohesion: 0.24
 Nodes (9): SimpMessagingTemplate, NotificationRepository, Override, Page, Pageable, Service, Transactional, UserRepository (+1 more)
 
 ### Community 49 - "NotificationType"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (14): AllArgsConstructor, Getter, NoArgsConstructor, Setter, NotificationResponse, Page, Pageable, NotificationType (+6 more)
 
 ### Community 50 - "JpaRepository"
-Cohesion: 0.17
-Nodes (12): Mapper, Mapping, JobApplicationMapper, InterviewRepository, JobApplicationRepository, JobRepository, ResumeRepository, Service (+4 more)
+Cohesion: 0.33
+Nodes (7): Mapper, Mapping, JobApplicationMapper, AllArgsConstructor, Getter, Setter, JobApplication
 
 ### Community 51 - "NotificationEntity"
-Cohesion: 0.21
-Nodes (10): CandidateMapper, Mapper, Mapper, UserMapper, CandidateService, CandidateRepository, Page, Pageable (+2 more)
+Cohesion: 0.24
+Nodes (8): InterviewResponse, AllArgsConstructor, Getter, NoArgsConstructor, Setter, InterviewType, OFFLINE, ONLINE
 
 ### Community 52 - "CandidateEntity"
 Cohesion: 0.17
 Nodes (12): CandidateController, Authentication, GetMapping, Page, Pageable, PatchMapping, RequestMapping, ResponseEntity (+4 more)
 
 ### Community 53 - "InterviewUseCase"
-Cohesion: 0.21
-Nodes (8): InterviewResponse, AllArgsConstructor, Getter, NoArgsConstructor, Setter, InterviewUseCase, Page, Pageable
+Cohesion: 0.32
+Nodes (3): InterviewUseCase, Page, Pageable
 
 ### Community 54 - "InterviewController.java"
 Cohesion: 0.28
@@ -332,8 +329,8 @@ Cohesion: 0.14
 Nodes (17): Role, ADMIN, CANDIDATE, RECRUITER, AllArgsConstructor, Builder, Entity, Getter (+9 more)
 
 ### Community 56 - "WebSocketConfig"
-Cohesion: 0.16
-Nodes (10): AdminJobController, Authentication, GetMapping, Page, Pageable, PatchMapping, PostMapping, RequestMapping (+2 more)
+Cohesion: 0.31
+Nodes (7): JavaMailSender, OtpMailSender, ConfigurationProperties, OtpProperties, Component, Override, OtpMailSenderAdapter
 
 ### Community 57 - "AdminJobController"
 Cohesion: 0.29
@@ -348,12 +345,12 @@ Cohesion: 0.39
 Nodes (4): PostMapping, CandidateRequest, Getter, Setter
 
 ### Community 60 - "Candidate Application API Endpoints (/api/applications)"
-Cohesion: 0.54
-Nodes (6): AuthService, PasswordEncoder, RefreshTokenRepository, Service, Transactional, UserRepository
+Cohesion: 0.24
+Nodes (8): AuthService, Override, PasswordEncoder, RefreshTokenRepository, Service, Transactional, UserRepository, BusinessRuleException
 
 ### Community 61 - "ATS Project (CLAUDE.md)"
-Cohesion: 0.53
-Nodes (3): Getter, Setter, RecruiterRequest
+Cohesion: 0.60
+Nodes (3): Mapper, Mapping, JobMapper
 
 ### Community 62 - "UserResponse Schema"
 Cohesion: 0.47
@@ -367,12 +364,8 @@ Nodes (5): EnableSpringDataWebSupport, PageableHandlerMethodArgumentResolverCust
 Cohesion: 0.40
 Nodes (3): Principal, Override, StompPrincipal
 
-### Community 65 - "JobService.java"
-Cohesion: 0.29
-Nodes (7): GetMapping, Page, Pageable, RequestMapping, ResponseEntity, RestController, JobController
-
 ### Community 68 - "NotificationEntity"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (11): Modifying, AllArgsConstructor, Entity, Getter, NoArgsConstructor, Setter, Table, NotificationEntity (+3 more)
 
 ### Community 70 - "AuditAction"
@@ -384,36 +377,28 @@ Cohesion: 0.39
 Nodes (5): CurrentActorPort, CurrentActorAdapter, Component, Jwt, Override
 
 ### Community 72 - "ApiResponseSerializationTest.java"
-Cohesion: 0.22
-Nodes (6): CandidateResponse, AllArgsConstructor, Getter, NoArgsConstructor, Setter, Override
+Cohesion: 0.13
+Nodes (12): CandidateResponse, AllArgsConstructor, Getter, NoArgsConstructor, Setter, CandidateService, CandidateRepository, Override (+4 more)
 
 ### Community 74 - "LoginResponse"
-Cohesion: 0.29
-Nodes (7): Getter, LoginRequest, AllArgsConstructor, Getter, NoArgsConstructor, Setter, LoginResponse
+Cohesion: 0.60
+Nodes (5): AllArgsConstructor, Getter, NoArgsConstructor, Setter, LoginResponse
 
 ### Community 75 - "UserServiceTest.java"
-Cohesion: 0.36
+Cohesion: 0.31
 Nodes (6): ExtendWith, ObjectMapper, PasswordEncoder, Test, UserRepository, UserServiceTest
 
 ### Community 79 - "InterviewResponse"
-Cohesion: 0.17
-Nodes (14): JpaRepository, RefreshTokenRepository, Override, Repository, RefreshTokenAdapter, AllArgsConstructor, Builder, Entity (+6 more)
+Cohesion: 0.18
+Nodes (13): RefreshTokenRepository, Override, Repository, RefreshTokenAdapter, AllArgsConstructor, Builder, Entity, Getter (+5 more)
 
 ### Community 80 - "ApiResponseSerializationTest.java"
 Cohesion: 0.60
 Nodes (3): ApiResponseSerializationTest, ObjectMapper, Test
 
 ### Community 81 - "OtpRedisAdapter"
-Cohesion: 0.33
+Cohesion: 0.27
 Nodes (5): OtpRepository, Override, Repository, OtpRedisAdapter, StringRedisTemplate
-
-### Community 82 - "JobResponse"
-Cohesion: 0.48
-Nodes (5): AllArgsConstructor, Getter, NoArgsConstructor, Setter, JobResponse
-
-### Community 83 - "ResendOtpRequest"
-Cohesion: 0.83
-Nodes (3): Getter, Setter, ResendOtpRequest
 
 ### Community 84 - "VerifyOtpRequest"
 Cohesion: 0.83
@@ -441,15 +426,15 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `Development Rules` and `DOCUMENT_API.md — ATS REST API Documentation`?**
   _Edge tagged AMBIGUOUS (relation: references) - confidence is low._
-- **Why does `ApiResponse` connect `RecruiterInterviewController.java` to `Candidate Controller`, `Admin Company Controller`, `Resume Controller`, `Global Exception Handling & Config`, `User Request/Response DTOs`, `Auth Controller`, `Admin Application Controller`, `Candidate Application Controller`, `Recruiter Application Controller`, `Auth Service & User Mapper`, `User Service Tests`, `API Response Serialization Tests`, `InterviewFeedbackResponse`, `AdminInterviewController.java`, `CandidateEntity`, `InterviewController.java`, `WebSocketConfig`, `JobController`, `ATS Project (CLAUDE.md)`, `JobService.java`, `LoginResponse`, `ApiResponseSerializationTest.java`?**
-  _High betweenness centrality (0.206) - this node is a cross-community bridge._
-- **Why does `ResourceNotFoundException` connect `ResourceNotFoundException` to `Admin Job Controller`, `Company & Job Mapping/Repos`, `Candidate Controller`, `Job Application Mapping/Repos`, `Company`, `Admin Company Controller`, `User Entity & Repositories`, `Notification`, `Candidate`, `Global Exception Handling & Config`, `CandidateRequest`, `JWT Service`, `Job Application Service`, `InterviewResponse`, `JpaRepository`, `Admin User Management`, `Candidate Application API Endpoints (/api/applications)`?**
-  _High betweenness centrality (0.178) - this node is a cross-community bridge._
-- **Why does `Role` connect `WebSocketAuthInterceptor` to `InterviewFeedbackEntity`, `User Entity & Repositories`, `NotificationType`, `Candidate`, `User Request/Response DTOs`, `UserServiceTest.java`, `JWT Service`, `Admin User Controller`, `Auth Service & User Mapper`?**
-  _High betweenness centrality (0.071) - this node is a cross-community bridge._
+- **Why does `ApiResponse` connect `Admin Job Controller` to `InterviewFeedbackResponse`, `Candidate Controller`, `Admin Company Controller`, `Resume Controller`, `Global Exception Handling & Config`, `User Request/Response DTOs`, `Auth Controller`, `AdminInterviewController.java`, `RecruiterResponse`, `Candidate Application Controller`, `RecruiterInterviewController.java`, `ApiResponseSerializationTest.java`, `CandidateEntity`, `Auth Service & User Mapper`, `InterviewController.java`, `API Response Serialization Tests`, `JobController`?**
+  _High betweenness centrality (0.225) - this node is a cross-community bridge._
+- **Why does `ResourceNotFoundException` connect `Application Status Workflow` to `Admin Job Controller`, `Company & Job Mapping/Repos`, `Candidate Controller`, `ResourceNotFoundException`, `Job Application Mapping/Repos`, `Admin Company Controller`, `Company`, `Notification`, `Candidate`, `Global Exception Handling & Config`, `CandidateRequest`, `User Entity & Repositories`, `Job Application Service`, `InterviewResponse`, `Admin User Management`, `User Service Tests`, `Candidate Application API Endpoints (/api/applications)`?**
+  _High betweenness centrality (0.179) - this node is a cross-community bridge._
+- **Why does `Role` connect `WebSocketAuthInterceptor` to `InterviewFeedbackEntity`, `User Entity & Repositories`, `NotificationType`, `ApiResponseSerializationTest.java`, `Candidate`, `User Request/Response DTOs`, `UserServiceTest.java`, `JWT Service`, `Admin Application Controller`, `Auth Service & User Mapper`, `Candidate Application API Endpoints (/api/applications)`?**
+  _High betweenness centrality (0.096) - this node is a cross-community bridge._
 - **What connects `com.example:ats`, `APPLICATION_CREATED`, `SCREENING` to the rest of the system?**
   _89 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Admin Job Controller` be split into smaller, more focused modules?**
-  _Cohesion score 0.14114114114114115 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.051101928374655645 - nodes in this community are weakly interconnected._
 - **Should `Company & Job Mapping/Repos` be split into smaller, more focused modules?**
-  _Cohesion score 0.05691985532076908 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05757575757575758 - nodes in this community are weakly interconnected._

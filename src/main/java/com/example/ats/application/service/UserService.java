@@ -23,7 +23,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.mail.MailException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -73,11 +72,11 @@ public class UserService implements UserUseCase {
          phone, "default-avatar.jpg", true, now, null, role, false));
         auditLog.log(AuditAction.USER_CREATED, AuditEntityType.USER, saved.getId(),
                 "Tạo tài khoản " + email + " với vai trò " + role);
-        // Gui OTP xac thuc email; loi gui mail khong duoc lam hong viec tao tai khoan,
-        // user co the goi resend-otp sau.
+        // Gui OTP xac thuc email; su co o khau nay (mail loi, Redis chet, dang trong cooldown)
+        // khong duoc lam hong viec tao tai khoan - user co the goi resend-otp sau.
         try {
             otpUseCase.generateAndSend(email);
-        } catch (MailException ex) {
+        } catch (RuntimeException ex) {
             log.warn("Khong gui duoc OTP toi {}: {}", email, ex.getMessage());
         }
         return mapper.toResponse(saved);

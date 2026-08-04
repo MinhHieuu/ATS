@@ -67,5 +67,9 @@ r2:
 otp:
   expiration-minutes: ${OTP_EXPIRATION_MINUTES:5}
   length: ${OTP_LENGTH:6}
+  # Nhap sai qua so lan nay thi ma bi huy, phai xin ma moi.
+  max-attempts: ${OTP_MAX_ATTEMPTS:5}
+  # Khoang cho giua 2 lan xin gui lai OTP cho cung mot email.
+  resend-cooldown-seconds: ${OTP_RESEND_COOLDOWN_SECONDS:60}
 
 
