@@ -45,8 +45,12 @@ spring:
 
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
+      host: ${REDIS_HOST:together-slug-102492.upstash.io}
       port: ${REDIS_PORT:6379}
+      username: default
+      password: ${REDIS_PASSWORD:gQAAAAAAAZBcAAIgcDJiMGI3YmZlMWVmMjc0NzA0ODAzNzcyOTAxOTE0YjcyMw}
+      ssl:
+        enabled: true
 
 server:
   port: ${SERVER_PORT:8080}

@@ -5,9 +5,11 @@ services:
     container_name: ats-redis
     ports:
       - "6379:6379"
-    volumes:
-      - redis_data:/data
-    command: redis-server --save 60 1 --loglevel warning
+  backend:
+    build:
+      context: .
+    container_name: ats-backend
+    ports:
+      - "8080:8080"
 
-volumes:
-  redis_data:
+
